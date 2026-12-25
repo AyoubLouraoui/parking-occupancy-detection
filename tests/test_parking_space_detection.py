@@ -90,6 +90,10 @@ def test_create_grid_rois() -> None:
         assert x + w <= 1280
         assert y + h <= 720
 
+    inset_grid = create_grid_rois((720, 1280), rows=2, cols=5, inset_ratio=0.2)
+    assert inset_grid[0].bbox[2] < grid[0].bbox[2]
+    assert inset_grid[0].bbox[3] < grid[0].bbox[3]
+
 
 def test_extract_space_crop_empty_image_raises() -> None:
     with pytest.raises(ValueError):

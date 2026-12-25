@@ -56,19 +56,24 @@ class ParkingOccupancyPredictor:
             if "features" in trained_cfg:
                 self.config["features"] = trained_cfg["features"]
 
-    def _predict_patches(self, patches: list[np.ndarray]) -> tuple[np.ndarray, np.ndarray]:
+    def _predict_patches(
+        self,
+        patches: list[np.ndarray],
+        occupied_threshold: float = 0.5,
+    ) -> tuple[np.ndarray, np.ndarray]:
         """Extract LBP + HOG features and return (predicted_labels, confidence_scores)."""
         if not patches:
             return np.empty((0,), dtype=np.int64), np.empty((0,), dtype=np.float32)
 
         features = extract_features_batch(patches, self.config, show_progress=False)
-        preds = self.model.predict(features).astype(np.int64)
+        thr = float(occupied_threshold)
 
-        confidences = np.ones(len(preds), dtype=np.float32)
         if hasattr(self.model, "predict_proba"):
             try:
                 probs = self.model.predict_proba(features)
-                confidences = np.array([probs[i, int(preds[i])] for i in range(len(preds))], dtype=np.float32)
+                p_occ = probs[:, 1]
+                preds = (p_occ >= thr).astype(np.int64)
+                confidences = np.where(preds == 1, p_occ, 1.0 - p_occ).astype(np.float32)
                 return preds, confidences
             except Exception:
                 pass
@@ -76,13 +81,15 @@ class ParkingOccupancyPredictor:
         if hasattr(self.model, "decision_function"):
             try:
                 margins = self.model.decision_function(features)
-                confidences = np.array(
-                    [_sigmoid(abs(float(m))) for m in margins],
-                    dtype=np.float32,
-                )
+                p_occ = np.array([_sigmoid(float(m)) for m in margins], dtype=np.float32)
+                preds = (p_occ >= thr).astype(np.int64)
+                confidences = np.where(preds == 1, p_occ, 1.0 - p_occ).astype(np.float32)
+                return preds, confidences
             except Exception:
                 pass
 
+        preds = self.model.predict(features).astype(np.int64)
+        confidences = np.ones(len(preds), dtype=np.float32)
         return preds, confidences
 
     def annotate_image(
@@ -169,13 +176,14 @@ class ParkingOccupancyPredictor:
         image: np.ndarray,
         spaces: list[ParkingSpace],
         draw_overlay_banner: bool = False,
+        occupied_threshold: float = 0.5,
     ) -> dict[str, Any]:
         """Classify all parking spaces in an image and return annotated image + counts."""
         if not spaces:
             raise ValueError("No parking space ROIs provided for inference.")
 
         proc_image, proc_spaces, patches = preprocess_parking_lot_image(image, spaces, self.config)
-        preds, confidences = self._predict_patches(patches)
+        preds, confidences = self._predict_patches(patches, occupied_threshold=occupied_threshold)
         annotated = self.annotate_image(
             proc_image,
             proc_spaces,
@@ -217,11 +225,17 @@ class ParkingOccupancyPredictor:
         roi_source: str | Path,
         output_path: str | Path | None = None,
         draw_overlay_banner: bool = True,
+        occupied_threshold: float = 0.5,
     ) -> dict[str, Any]:
         """Load image and ROI file from disk, run inference, and optionally save annotated image."""
         image = load_image(image_path)
         spaces = load_parking_spaces(roi_source, image_shape=image.shape[:2])
-        result = self.predict_image(image, spaces, draw_overlay_banner=draw_overlay_banner)
+        result = self.predict_image(
+            image,
+            spaces,
+            draw_overlay_banner=draw_overlay_banner,
+            occupied_threshold=occupied_threshold,
+        )
 
         if output_path is not None:
             out = Path(output_path)

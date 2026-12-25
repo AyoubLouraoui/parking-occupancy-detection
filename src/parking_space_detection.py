@@ -295,27 +295,47 @@ def create_grid_rois(
     margin_y: float = 0.14,
     row_gap: float = 0.12,
     col_gap: float = 0.015,
+    margin_left: float | None = None,
+    margin_right: float | None = None,
+    margin_top: float | None = None,
+    margin_bottom: float | None = None,
+    inset_ratio: float = 0.0,
 ) -> list[ParkingSpace]:
-    """Generate a structured grid of fixed parking space ROIs for custom overhead images."""
+    """Generate a structured grid of fixed parking space ROIs for custom overhead images.
+
+    Supports asymmetric margins (left/right/top/bottom) and optional `inset_ratio`
+    (0.0 to 0.35) to shrink each box away from painted parking border lines.
+    """
     img_h, img_w = image_shape[:2]
-    usable_w = img_w * (1.0 - 2.0 * margin_x)
-    usable_h = img_h * (1.0 - 2.0 * margin_y)
+    m_left = margin_x if margin_left is None else float(margin_left)
+    m_right = margin_x if margin_right is None else float(margin_right)
+    m_top = margin_y if margin_top is None else float(margin_top)
+    m_bottom = margin_y if margin_bottom is None else float(margin_bottom)
+
+    usable_w = max(10.0, img_w * (1.0 - m_left - m_right))
+    usable_h = max(10.0, img_h * (1.0 - m_top - m_bottom))
 
     total_row_gap = max(0, rows - 1) * row_gap * img_h
     total_col_gap = max(0, cols - 1) * col_gap * img_w
     slot_w = max(8, int((usable_w - total_col_gap) / max(1, cols)))
     slot_h = max(8, int((usable_h - total_row_gap) / max(1, rows)))
 
+    inset = max(0.0, min(0.35, float(inset_ratio)))
+    pad_x = int(round(slot_w * inset))
+    pad_y = int(round(slot_h * inset))
+
     spaces: list[ParkingSpace] = []
     space_idx = 1
     for r in range(rows):
-        y = int(img_h * margin_y + r * (slot_h + row_gap * img_h))
+        y = int(img_h * m_top + r * (slot_h + row_gap * img_h)) + pad_y
         for c in range(cols):
-            x = int(img_w * margin_x + c * (slot_w + col_gap * img_w))
+            x = int(img_w * m_left + c * (slot_w + col_gap * img_w)) + pad_x
+            w_eff = max(4, slot_w - 2 * pad_x)
+            h_eff = max(4, slot_h - 2 * pad_y)
             x_clamped = max(0, min(img_w - 2, x))
             y_clamped = max(0, min(img_h - 2, y))
-            w_clamped = max(2, min(img_w - x_clamped, slot_w))
-            h_clamped = max(2, min(img_h - y_clamped, slot_h))
+            w_clamped = max(2, min(img_w - x_clamped, w_eff))
+            h_clamped = max(2, min(img_h - y_clamped, h_eff))
             spaces.append(ParkingSpace(space_id=space_idx, bbox=(x_clamped, y_clamped, w_clamped, h_clamped)))
             space_idx += 1
     return spaces
