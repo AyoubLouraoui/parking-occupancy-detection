@@ -1,0 +1,32 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Large PKLot dataset files (keep folder structure via .gitkeep & README)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+*.tar.gz
+*.zip
+
+# Keep ROI configs, lightweight trained Linear SVM model, and evaluation metrics/plots,
+# but ignore large generated prediction videos
+outputs/predictions/*.mp4
+outputs/predictions/*.avi
+outputs/predictions/*.mov

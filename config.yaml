@@ -1,0 +1,99 @@
+# Smart Parking Space Occupancy Detection (Sujet 20)
+# Pipeline: Fixed Coordinate Masks -> LBP + HOG Feature Extraction -> Linear SVM
+
+project:
+  name: "Smart Parking Space Occupancy Detection"
+  subject: "Sujet 20 - Parking Space Occupancy Detection (Image / Vidéo)"
+  version: "1.0.0"
+  random_state: 42
+
+paths:
+  raw_data_dir: "data/raw"
+  processed_data_dir: "data/processed"
+  roi_configs_dir: "data/roi_configs"
+  models_dir: "models"
+  model_filename: "parking_svm_model.joblib"
+  metadata_filename: "model_metadata.json"
+  predictions_dir: "outputs/predictions"
+  evaluation_dir: "outputs/evaluation"
+
+dataset:
+  name: "PKLot"
+  # Supported formats: "auto", "pklot_xml", "segmented_folders"
+  format: "auto"
+  # Optional subset filters (set to null to include all)
+  parking_lots: null       # e.g., ["UFPR04", "UFPR05", "PUCPR"]
+  weather_conditions: null # e.g., ["Sunny", "Cloudy", "Rainy"]
+  # Limit number of crops or images during quick prototyping (null = no limit)
+  max_images: null
+  max_samples_per_class: null
+  # Leakage-free train/test split settings
+  test_size: 0.2
+  # Group split prevents consecutive frames from the same date/sequence in both train and test
+  group_by: "sequence"     # "sequence" (lot+weather+date), "date", or "lot"
+  label_map:
+    FREE: 0
+    OCCUPIED: 1
+
+preprocessing:
+  # Optional full-image resize before coordinate scaling (null = keep original resolution)
+  target_image_size: null  # e.g., [1280, 720]
+  # Canonical crop size for every individual parking-space patch before LBP + HOG
+  patch_size: [64, 64]     # [width, height]
+  # Crop mode for PKLot rotated rectangles: "rotated" (warpAffine deskewed) or "bbox"
+  crop_mode: "rotated"
+  # Illumination robustness (Sunny / Cloudy / Rainy normalization)
+  use_grayscale: true
+  apply_clahe: true
+  clahe_clip_limit: 2.0
+  clahe_tile_grid_size: [8, 8]
+  apply_gaussian_blur: false
+  gaussian_kernel_size: [3, 3]
+
+features:
+  # A. Local Binary Patterns (LBP)
+  lbp:
+    enabled: true
+    radius: 1
+    n_points: 8
+    method: "uniform"      # "uniform" yields (n_points + 2) bins = 10 bins
+    grid_x: 2              # Spatial grid (2x2 = 4 cells -> 40 LBP features for local texture)
+    grid_y: 2
+    normalize_hist: true
+    # Optional multi-scale LBP (additional (P, R) pairs; empty list for single-scale)
+    extra_scales: []
+
+  # B. Histogram of Oriented Gradients (HOG)
+  hog:
+    enabled: true
+    orientations: 9
+    pixels_per_cell: [8, 8]
+    cells_per_block: [2, 2]
+    block_norm: "L2-Hys"
+    transform_sqrt: true
+
+  # Feature scaling before Linear SVM
+  scale_features: true
+
+model:
+  classifier: "LinearSVC"
+  C: 1.0
+  class_weight: "balanced"
+  max_iter: 5000
+  tol: 1.0e-4
+  # Calibrate LinearSVC decision function into probabilities via Platt scaling (CalibratedClassifierCV)
+  calibrate_probabilities: true
+  calibration_cv: 3
+
+inference:
+  # Colors in BGR for OpenCV drawing
+  free_color_bgr: [80, 200, 60]       # Green
+  occupied_color_bgr: [60, 60, 235]   # Red
+  box_thickness: 2
+  draw_labels: true
+  draw_space_ids: true
+  # Video processing settings
+  video:
+    frame_skip: 1          # Process every Nth frame (1 = every frame)
+    reuse_previous_when_skipped: true
+    output_fps: null       # null = match input video FPS

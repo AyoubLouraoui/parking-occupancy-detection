@@ -1,0 +1,98 @@
+{
+  "accuracy": 0.9916085611213301,
+  "precision": 0.9916904264564624,
+  "recall": 0.9903767091999878,
+  "f1_score": 0.9910331324612794,
+  "roc_auc": 0.9992753178378369,
+  "test_samples": 140262,
+  "class_distribution": {
+    "FREE": 74588,
+    "OCCUPIED": 65674
+  },
+  "confusion_matrix": [
+    [
+      74043,
+      545
+    ],
+    [
+      632,
+      65042
+    ]
+  ],
+  "classification_report": {
+    "FREE": {
+      "precision": 0.9915366588550385,
+      "recall": 0.9926931946157559,
+      "f1-score": 0.9921145896839806,
+      "support": 74588.0
+    },
+    "OCCUPIED": {
+      "precision": 0.9916904264564624,
+      "recall": 0.9903767091999878,
+      "f1-score": 0.9910331324612794,
+      "support": 65674.0
+    },
+    "accuracy": 0.9916085611213301,
+    "macro avg": {
+      "precision": 0.9916135426557504,
+      "recall": 0.9915349519078718,
+      "f1-score": 0.99157386107263,
+      "support": 140262.0
+    },
+    "weighted avg": {
+      "precision": 0.9916086564984196,
+      "recall": 0.9916085611213301,
+      "f1-score": 0.9916082257247923,
+      "support": 140262.0
+    }
+  },
+  "condition_breakdown": [
+    {
+      "category": "weather",
+      "group": "weather: Cloudy",
+      "samples": 58481,
+      "accuracy": 0.9945452369145534,
+      "f1_score": 0.9923282268343715
+    },
+    {
+      "category": "weather",
+      "group": "weather: Rainy",
+      "samples": 23817,
+      "accuracy": 0.9895452827812067,
+      "f1_score": 0.9892612239617027
+    },
+    {
+      "category": "weather",
+      "group": "weather: Sunny",
+      "samples": 57964,
+      "accuracy": 0.989493478710924,
+      "f1_score": 0.990841141172755
+    },
+    {
+      "category": "parking_lot",
+      "group": "parking_lot: PUCPR",
+      "samples": 83934,
+      "accuracy": 0.9958419710725094,
+      "f1_score": 0.9958711417653531
+    },
+    {
+      "category": "parking_lot",
+      "group": "parking_lot: UFPR04",
+      "samples": 24724,
+      "accuracy": 0.9847516583077172,
+      "f1_score": 0.9766664603577396
+    },
+    {
+      "category": "parking_lot",
+      "group": "parking_lot: UFPR05",
+      "samples": 31604,
+      "accuracy": 0.9857296544741172,
+      "f1_score": 0.9852503515714426
+    }
+  ],
+  "plots": {
+    "confusion_matrix": "C:\\Users\\Ayoub\\Desktop\\vision artificielle\\parking-occupancy-detection\\outputs\\evaluation\\confusion_matrix.png",
+    "metrics_summary": "C:\\Users\\Ayoub\\Desktop\\vision artificielle\\parking-occupancy-detection\\outputs\\evaluation\\metrics_summary.png",
+    "condition_breakdown": "C:\\Users\\Ayoub\\Desktop\\vision artificielle\\parking-occupancy-detection\\outputs\\evaluation\\condition_breakdown.png"
+  }
+}

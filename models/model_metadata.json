@@ -1,0 +1,94 @@
+{
+  "project": {
+    "name": "Smart Parking Space Occupancy Detection",
+    "subject": "Sujet 20 - Parking Space Occupancy Detection (Image / Vid\u00e9o)",
+    "version": "1.0.0",
+    "random_state": 42
+  },
+  "classifier": "LinearSVC (LBP + HOG)",
+  "split_strategy": "group_shuffle_split",
+  "feature_dimensions": {
+    "lbp_dim": 40,
+    "hog_dim": 1764,
+    "total_dim": 1804
+  },
+  "train_samples": 562486,
+  "test_samples": 140262,
+  "train_class_distribution": {
+    "FREE": 287660,
+    "OCCUPIED": 274826
+  },
+  "test_class_distribution": {
+    "FREE": 74588,
+    "OCCUPIED": 65674
+  },
+  "unique_sequence_groups": 144,
+  "fit_duration_sec": 986.02,
+  "total_duration_sec": 5960.421,
+  "model_path": "C:\\Users\\Ayoub\\Desktop\\vision artificielle\\parking-occupancy-detection\\models\\parking_svm_model.joblib",
+  "config": {
+    "preprocessing": {
+      "target_image_size": null,
+      "patch_size": [
+        64,
+        64
+      ],
+      "crop_mode": "rotated",
+      "use_grayscale": true,
+      "apply_clahe": true,
+      "clahe_clip_limit": 2.0,
+      "clahe_tile_grid_size": [
+        8,
+        8
+      ],
+      "apply_gaussian_blur": false,
+      "gaussian_kernel_size": [
+        3,
+        3
+      ]
+    },
+    "features": {
+      "lbp": {
+        "enabled": true,
+        "radius": 1,
+        "n_points": 8,
+        "method": "uniform",
+        "grid_x": 2,
+        "grid_y": 2,
+        "normalize_hist": true,
+        "extra_scales": []
+      },
+      "hog": {
+        "enabled": true,
+        "orientations": 9,
+        "pixels_per_cell": [
+          8,
+          8
+        ],
+        "cells_per_block": [
+          2,
+          2
+        ],
+        "block_norm": "L2-Hys",
+        "transform_sqrt": true
+      },
+      "scale_features": true
+    },
+    "model": {
+      "classifier": "LinearSVC",
+      "C": 1.0,
+      "class_weight": "balanced",
+      "max_iter": 5000,
+      "tol": 0.0001,
+      "calibrate_probabilities": true,
+      "calibration_cv": 3
+    }
+  },
+  "evaluation": {
+    "accuracy": 0.9916085611213301,
+    "precision": 0.9916904264564624,
+    "recall": 0.9903767091999878,
+    "f1_score": 0.9910331324612794,
+    "roc_auc": 0.9992753178378369
+  }
+}
